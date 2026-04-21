@@ -1,0 +1,331 @@
+{
+  "tf_train_meta": [
+    {
+      "label": "TF 1L-d8",
+      "params": 9121,
+      "conv": 2001,
+      "deep_augmented": false
+    },
+    {
+      "label": "TF 2L-d16",
+      "params": 23057,
+      "conv": 2001,
+      "deep_augmented": false
+    },
+    {
+      "label": "TF 2L-d32",
+      "params": 58401,
+      "conv": 2001,
+      "deep_augmented": false
+    },
+    {
+      "label": "TF 2L-d64",
+      "params": 165953,
+      "conv": 2001,
+      "deep_augmented": false
+    },
+    {
+      "label": "TF 2L-d64 (deep)",
+      "params": 165953,
+      "conv": 2001,
+      "deep_augmented": true
+    }
+  ],
+  "tf_length_generalization": {
+    "TF 1L-d8": {
+      "12": 1.0,
+      "20": 0.87,
+      "50": 0.75,
+      "100": 0.5,
+      "200": 0.82,
+      "500": 0.5,
+      "1000": 0.5
+    },
+    "TF 2L-d16": {
+      "12": 1.0,
+      "20": 0.5,
+      "50": 0.5,
+      "100": 0.5,
+      "200": 0.5,
+      "500": 0.5,
+      "1000": 0.5
+    },
+    "TF 2L-d32": {
+      "12": 1.0,
+      "20": 0.5,
+      "50": 0.5,
+      "100": 0.5,
+      "200": 0.5,
+      "500": 0.5,
+      "1000": 0.5
+    },
+    "TF 2L-d64": {
+      "12": 1.0,
+      "20": 1.0,
+      "50": 1.0,
+      "100": 1.0,
+      "200": 1.0,
+      "500": 1.0,
+      "1000": 1.0
+    },
+    "TF 2L-d64 (deep)": {
+      "12": 1.0,
+      "20": 1.0,
+      "50": 1.0,
+      "100": 0.745,
+      "200": 0.715,
+      "500": 0.82,
+      "1000": 0.75
+    }
+  },
+  "tf_attention_locality": {
+    "TF 2L-d64": [
+      {
+        "name": "id+id*id",
+        "L": 5,
+        "l0": 0.2856576814743312,
+        "l1": 0.3166983192880565,
+        "ref": 0.26666666666666666
+      },
+      {
+        "name": "L=10 flat",
+        "L": 9,
+        "l0": 0.3188662021770097,
+        "l1": 0.33007841370999813,
+        "ref": 0.2962962962962963
+      },
+      {
+        "name": "L=20 flat",
+        "L": 19,
+        "l0": 0.36818477134901684,
+        "l1": 0.3399233770546428,
+        "ref": 0.3157894736842105
+      },
+      {
+        "name": "L=50 flat",
+        "L": 49,
+        "l0": 0.38417364287760547,
+        "l1": 0.34523125520397707,
+        "ref": 0.32653061224489793
+      },
+      {
+        "name": "nested depth 2",
+        "L": 5,
+        "l0": 0.3260450800927356,
+        "l1": 0.3272515976428986,
+        "ref": 0.26666666666666666
+      },
+      {
+        "name": "nested depth 4",
+        "L": 9,
+        "l0": 0.3607925526195855,
+        "l1": 0.3455604475543455,
+        "ref": 0.2962962962962963
+      }
+    ],
+    "TF 2L-d64 (deep)": [
+      {
+        "name": "id+id*id",
+        "L": 5,
+        "l0": 0.3258286959305406,
+        "l1": 0.33091058492660524,
+        "ref": 0.26666666666666666
+      },
+      {
+        "name": "L=10 flat",
+        "L": 9,
+        "l0": 0.30376598295499857,
+        "l1": 0.3476314637350079,
+        "ref": 0.2962962962962963
+      },
+      {
+        "name": "L=20 flat",
+        "L": 19,
+        "l0": 0.33879761916330187,
+        "l1": 0.34581846433725216,
+        "ref": 0.3157894736842105
+      },
+      {
+        "name": "L=50 flat",
+        "L": 49,
+        "l0": 0.3731478188518255,
+        "l1": 0.335747040177929,
+        "ref": 0.32653061224489793
+      },
+      {
+        "name": "nested depth 2",
+        "L": 5,
+        "l0": 0.3637261843495071,
+        "l1": 0.38715498726379993,
+        "ref": 0.26666666666666666
+      },
+      {
+        "name": "nested depth 4",
+        "L": 9,
+        "l0": 0.3258940051324137,
+        "l1": 0.4097286376413317,
+        "ref": 0.2962962962962963
+      }
+    ]
+  },
+  "tf_depth_generalization": {
+    "TF 2L-d64": [
+      {
+        "depth": 0,
+        "pure_length": 1,
+        "pure_correct": true,
+        "mixed_length": 5,
+        "mixed_correct": true
+      },
+      {
+        "depth": 1,
+        "pure_length": 3,
+        "pure_correct": true,
+        "mixed_length": 5,
+        "mixed_correct": true
+      },
+      {
+        "depth": 2,
+        "pure_length": 5,
+        "pure_correct": false,
+        "mixed_length": 7,
+        "mixed_correct": false
+      },
+      {
+        "depth": 3,
+        "pure_length": 7,
+        "pure_correct": false,
+        "mixed_length": 11,
+        "mixed_correct": false
+      },
+      {
+        "depth": 4,
+        "pure_length": 9,
+        "pure_correct": false,
+        "mixed_length": 13,
+        "mixed_correct": false
+      },
+      {
+        "depth": 5,
+        "pure_length": 11,
+        "pure_correct": false,
+        "mixed_length": 17,
+        "mixed_correct": false
+      },
+      {
+        "depth": 6,
+        "pure_length": 13,
+        "pure_correct": false,
+        "mixed_length": 19,
+        "mixed_correct": false
+      },
+      {
+        "depth": 7,
+        "pure_length": 15,
+        "pure_correct": false,
+        "mixed_length": 23,
+        "mixed_correct": false
+      },
+      {
+        "depth": 8,
+        "pure_length": 17,
+        "pure_correct": false,
+        "mixed_length": 25,
+        "mixed_correct": false
+      },
+      {
+        "depth": 9,
+        "pure_length": 19,
+        "pure_correct": false,
+        "mixed_length": 29,
+        "mixed_correct": false
+      },
+      {
+        "depth": 10,
+        "pure_length": 21,
+        "pure_correct": false,
+        "mixed_length": 31,
+        "mixed_correct": false
+      }
+    ],
+    "TF 2L-d64 (deep)": [
+      {
+        "depth": 0,
+        "pure_length": 1,
+        "pure_correct": true,
+        "mixed_length": 5,
+        "mixed_correct": true
+      },
+      {
+        "depth": 1,
+        "pure_length": 3,
+        "pure_correct": true,
+        "mixed_length": 5,
+        "mixed_correct": true
+      },
+      {
+        "depth": 2,
+        "pure_length": 5,
+        "pure_correct": true,
+        "mixed_length": 7,
+        "mixed_correct": true
+      },
+      {
+        "depth": 3,
+        "pure_length": 7,
+        "pure_correct": true,
+        "mixed_length": 11,
+        "mixed_correct": true
+      },
+      {
+        "depth": 4,
+        "pure_length": 9,
+        "pure_correct": true,
+        "mixed_length": 13,
+        "mixed_correct": true
+      },
+      {
+        "depth": 5,
+        "pure_length": 11,
+        "pure_correct": true,
+        "mixed_length": 17,
+        "mixed_correct": true
+      },
+      {
+        "depth": 6,
+        "pure_length": 13,
+        "pure_correct": true,
+        "mixed_length": 19,
+        "mixed_correct": true
+      },
+      {
+        "depth": 7,
+        "pure_length": 15,
+        "pure_correct": true,
+        "mixed_length": 23,
+        "mixed_correct": true
+      },
+      {
+        "depth": 8,
+        "pure_length": 17,
+        "pure_correct": false,
+        "mixed_length": 25,
+        "mixed_correct": false
+      },
+      {
+        "depth": 9,
+        "pure_length": 19,
+        "pure_correct": false,
+        "mixed_length": 29,
+        "mixed_correct": false
+      },
+      {
+        "depth": 10,
+        "pure_length": 21,
+        "pure_correct": false,
+        "mixed_length": 31,
+        "mixed_correct": false
+      }
+    ]
+  }
+}

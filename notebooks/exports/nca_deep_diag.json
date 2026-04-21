@@ -1,0 +1,142 @@
+{
+  "deep": [
+    {
+      "L": 20,
+      "valid_correct": 100,
+      "valid_total": 100,
+      "method_total": [
+        26,
+        21,
+        29,
+        24
+      ],
+      "method_wrong": [
+        0,
+        0,
+        29,
+        0
+      ]
+    },
+    {
+      "L": 50,
+      "valid_correct": 100,
+      "valid_total": 100,
+      "method_total": [
+        18,
+        32,
+        25,
+        25
+      ],
+      "method_wrong": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "L": 100,
+      "valid_correct": 100,
+      "valid_total": 100,
+      "method_total": [
+        27,
+        24,
+        24,
+        25
+      ],
+      "method_wrong": [
+        0,
+        0,
+        24,
+        0
+      ]
+    },
+    {
+      "L": 200,
+      "valid_correct": 100,
+      "valid_total": 100,
+      "method_total": [
+        31,
+        26,
+        22,
+        21
+      ],
+      "method_wrong": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "L": 500,
+      "valid_correct": 100,
+      "valid_total": 100,
+      "method_total": [
+        14,
+        22,
+        28,
+        36
+      ],
+      "method_wrong": [
+        0,
+        0,
+        28,
+        0
+      ]
+    }
+  ],
+  "std": [
+    {
+      "L": 20,
+      "valid_correct": 100,
+      "valid_total": 100,
+      "method_total": [
+        26,
+        21,
+        29,
+        24
+      ],
+      "method_wrong": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "L": 100,
+      "valid_correct": 100,
+      "valid_total": 100,
+      "method_total": [
+        27,
+        24,
+        24,
+        25
+      ],
+      "method_wrong": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "L": 500,
+      "valid_correct": 100,
+      "valid_total": 100,
+      "method_total": [
+        14,
+        22,
+        28,
+        36
+      ],
+      "method_wrong": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>On the Emergence of Syntax by Means of Local Interaction</title>
+  <meta name="description" content="A 2D neural cellular automaton with 18,658 parameters, trained with 1-bit supervision, spontaneously develops internal structure aligned with the CKY parsing algorithm.">
+  <link rel="stylesheet" href="shared/sead.css">
+  <link rel="stylesheet" href="demo.css">
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.3/dist/ort.min.js"></script>
+</head>
+<body>
+  <script src="shared/sead.js"></script>
+
+  <!-- ════════════════════════════════════════════════════════
+       TITLE
+       ════════════════════════════════════════════════════════ -->
+
+  <div class="sead-title">
+    <h1>On the Emergence of Syntax by Means of Local Interaction</h1>
+  </div>
+
+  <div class="sead-byline">
+    <div class="sead-byline-content">
+      <div>
+        <h3>Author</h3>
+        <p>Zichao Wei</p>
+      </div>
+      <div>
+        <h3>Affiliation</h3>
+        <p>Saarland University</p>
+      </div>
+      <div>
+        <h3>Date</h3>
+        <p>April 2026</p>
+      </div>
+      <div>
+        <h3>Links</h3>
+        <p><a href="https://arxiv.org/abs/2604.17857">arXiv</a> · <a href="https://github.com/sead-nca/paper-emergence-syntax">Code</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+       INTERACTIVE DEMO (hero figure, above abstract)
+       ════════════════════════════════════════════════════════ -->
+
+  <div class="sead-article" style="border-top: none; padding-top: 0;">
+
+    <div id="nca-demo" class="l-page"></div>
+
+    <figcaption>
+      <strong>Interactive Figure.</strong> An 18,658-parameter neural cellular automaton
+      processes arithmetic expressions in real time — entirely in your browser (78 KB).
+      Select a model, build an expression with the token buttons, and press Play.
+      Cell $(i, j)$ represents the span from token $i$ to token $j$;
+      the bordered cell $(0, L\!-\!1)$ is the readout.
+      Compare Standard (flat generalization), Deep-augmented (nested generalization),
+      and Minimal (1,210 parameters).
+    </figcaption>
+
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+       ARTICLE
+       ════════════════════════════════════════════════════════ -->
+
+  <div class="sead-article">
+
+    <!-- ──────────────── 1. INTRODUCTION ──────────────── -->
+
+    <h2 id="introduction">1. Introduction</h2>
+
+    <p>
+      Neural language models produce syntactically well-formed language. This is an empirical
+      fact<cite data-key="Brown-2020"></cite>. But when we open these systems up, we do not find
+      explicit structures isomorphic to the syntactic objects familiar from classical linguistics:
+      non-terminals, derivation rules, and discrete parse trees do not appear in that form inside
+      the weights and states<cite data-key="Hewitt-2019-structural,Tenney-2019,Belinkov-2019"></cite>.
+      Yet the outputs remain, to a substantial degree, syntactically legal.
+    </p>
+
+    <p>
+      LLMs let us see that this is possible, but they do not tell us <em>how</em> it happens.
+      Their sheer scale is itself an obstacle: they are too large for us to locate a precise site at
+      which "structured processing appears." Existing internal probes often carry enough computational
+      capacity of their own that the "structure" they discover may reflect the probe's power rather
+      than the model's representation<cite data-key="Hewitt-2019-Designing,Pimentel-2020"></cite>.
+      They cannot directly answer the question we want to ask. Let us therefore step back and pose
+      the same question to a system simple enough to be observed in full: can a small, directly
+      inspectable system also, on its own, handle a language that requires hierarchical structure?
+      We do not treat it as a model of LLMs; we treat it only as an independent instance of the
+      same phenomenon.
+    </p>
+
+    <p>
+      The strategy of this paper is to bypass natural language and start from a formal language
+      with a precise mathematical description: an arithmetic-expression grammar. This grammar
+      comes with a fully determined reference point: the CKY
+      algorithm<cite data-key="Younger-1967"></cite> gives a zero-error parse for it. Against
+      this reference point we construct a minimal system: an 18,658-parameter two-dimensional
+      neural cellular automaton<cite data-key="Mordvintsev-2020"></cite>, supervised only by a
+      1-bit boundary signal that spans the entire sequence.
+    </p>
+
+    <p>
+      What we observe is the spontaneous emergence of internal structure. The $L \times L$ grid
+      self-organizes into an ordered, spatially extended representation. It satisfies the three
+      operational criteria for syntactic processing that we state in the next section. It is
+      quantitatively correlated with the CKY chart (Pearson $r \approx 0.71$), but it is not a
+      copy of CKY: its states are continuous, it regenerates spontaneously after perturbation. It
+      emerges independently on four distinct context-free grammars. We name this structure
+      <em>Proto-CKY</em>.
+    </p>
+
+    <p>
+      This empirical observation is itself worth opening up. The body of the paper first defines
+      the criteria (&sect;2), then reports the observations and rules out alternative explanations
+      one by one (&sect;3&ndash;5). But all of this is groundwork. The real question comes at the
+      end: <em>what, exactly, is the relation between the thing we have observed and the
+      mathematical object it seems to point to?</em>
+    </p>
+
+    <!-- ──────────────── 2. BACKGROUND ──────────────── -->
+
+    <h2 id="background">2. Background</h2>
+
+    <p>
+      The title of this paper promises "the emergence of syntax." Any careful reader will note
+      that both words carry different meanings in different disciplinary traditions, and that in the
+      overlapping public discourse these meanings are routinely conflated without scrutiny. Unless
+      we give each concept an operational criterion that does not presuppose its conclusion, we are
+      either forcing an ill-fitting label onto something or rigging the alignment.
+    </p>
+
+    <h3 id="syntactic-processing">2.1 Syntactic Processing</h3>
+
+    <p>
+      If syntactic processing can emerge from a physical system, the emergent structure will almost
+      certainly not be the kind of symbolic object that formal language theory takes as primitive.
+      It will not be non-terminals, derivation rules, or discrete parse trees. To judge whether
+      such a structure counts as "syntactic processing," we need a definition that does not
+      presuppose symbolic form; otherwise we have already excluded every non-symbolic answer.
+    </p>
+
+    <p>
+      We adopt a behavioral working definition. It does not adjudicate the traditional disputes
+      between formalist and functionalist approaches, between constituency and dependency; its
+      commitments are only to observable behavior and inspectable internal organization. Concretely,
+      we say that a system <em>exhibits syntactic processing</em> if it satisfies all three of the
+      following:
+    </p>
+
+    <ol>
+      <li>
+        <strong>Expressive power beyond the regular languages.</strong>
+        The system correctly handles at least one class of phenomena expressible only by a
+        CFG<cite data-key="Chomsky-1956"></cite> (such as bracket matching or operator precedence),
+        and its behavioral boundary clearly exceeds what any finite-state machine can reach.
+      </li>
+      <li>
+        <strong>Structural productivity.</strong>
+        On inputs outside the training distribution, whether legal or illegal, the system exhibits
+        systematic, structured response patterns rather than arbitrary or surface-statistics-driven
+        ones. The spirit of this criterion traces back to Humboldt's classical observation about
+        language as "the infinite use of finite means": a finite set of rules capable of producing
+        infinitely many legal structures. This criterion rules out lookup tables and shallow
+        template matching.
+      </li>
+      <li>
+        <strong>Syntactically relevant internal organization.</strong>
+        The internal states of the system spontaneously form an organization quantitatively aligned
+        with grammatical structure. This criterion rules out black boxes that happen to produce
+        correct outputs but have no internal structure, as well as systems that have internal
+        organization unrelated to grammar.
+      </li>
+    </ol>
+
+    <p>
+      <em>A note on these three.</em> We deliberately do not require perfect classification on all
+      legal and illegal inputs. Consider an obvious example: humans. No one would deny that humans
+      command syntax, yet humans are fooled by garden-path
+      sentences<cite data-key="Bever-2013,Frazier-1982"></cite>, break down on center-embedding
+      at depth $\ge 3$<cite data-key="Miller-1963,Gibson-1998"></cite>, and disagree with one
+      another on marginal grammaticality judgments<cite data-key="Schutze-2016"></cite>. That a
+      physical system handling hierarchical structure exhibits boundary quirks of this kind does
+      not mean it lacks syntactic processing. The three criteria demand structured productivity
+      aligned with grammar, not zero error.
+    </p>
+
+    <p>
+      The first two criteria are behavioral: they specify what input-output relations count as
+      "getting it right." The third is representational: it requires that getting it right passes
+      through some internal organization. Together the three constitute a falsifiable working
+      definition.
+    </p>
+
+    <h3 id="emergence">2.2 Emergence</h3>
+
+    <p>
+      "Emergence" has a popular usage in the contemporary machine-learning literature: a model,
+      upon scaling up, suddenly displays capabilities not explicitly taught during training. Under
+      this usage, emergence is an empirical phenomenon about scale, making no commitment about
+      the internal mechanisms that produce it.
+    </p>
+
+    <p>
+      This notion of emergence is not itself beyond question. Schaeffer et
+      al.<cite data-key="Schaeffer-2024"></cite> showed that the supposed capability jumps may be
+      measurement artifacts created by nonlinear evaluation metrics: switch the metric, and the
+      jump vanishes. An "emergence" that can appear or disappear depending on the choice of
+      yardstick is not a reliable scientific concept.
+    </p>
+
+    <p>
+      This paper takes emergence in its original
+      sense<cite data-key="Anderson-1972"></cite>: many simple components interacting under local
+      rules, without external coordination, spontaneously produce ordered structure at the global
+      level. Emergence is not "unexpectedly getting it right"; it is "global order growing
+      spontaneously from local interaction."
+    </p>
+
+    <p>
+      To sharpen this intuition into testable constraints, we say that a global property of a
+      system satisfies the <em>emergence constraints</em> if the process that produces it meets
+      all four of the following:
+    </p>
+
+    <ol>
+      <li><strong>Local connectivity.</strong> The state at any position depends only on a fixed-size neighborhood, independent of the overall system size.</li>
+      <li><strong>Rule sharing.</strong> All positions use the same update rule, independent of coordinates.</li>
+      <li><strong>No external coordination.</strong> There is no external algorithm that decides the update order, and no global synchronization across neighborhoods.</li>
+      <li><strong>Simultaneous evolution.</strong> All positions update in parallel at the same discrete time step; time is homogeneous.</li>
+    </ol>
+
+    <p>
+      Together the four characterize a centerless process: no global scheduler, no privileged
+      position, no direct communication across neighborhoods. Any global order, if it appears,
+      can only grow spontaneously from the iteration of local rules.
+    </p>
+
+    <p>
+      As a contrast, consider the existing approaches to syntactic processing. Whether classical
+      parsing algorithms (CKY, the Earley parser, shift-reduce) or neural mechanisms
+      (attention<cite data-key="Vaswani-2017"></cite>), they all rely on some form of global
+      coordination. Take CKY as an example: it fills a two-dimensional chart bottom-up, with each
+      cell $(i,j)$ recording the set of non-terminals that can derive the substring $[i,j]$,
+      yielding a zero-error answer. But the filling order is globally choreographed by span length;
+      the chart itself has no dynamics. CKY is a <em>designed</em> solution, not an
+      <em>emergent</em> one. In this paper it serves as a reference point: a known mathematical
+      object with sharp symbolic meaning, against which we compare the emergent internal structure.
+    </p>
+
+    <p>
+      A system satisfying all four constraints is, mathematically, a cellular automaton (CA). This
+      paper uses its neural variant, the neural cellular automaton (NCA), whose architecture is
+      described in the next section. It is worth pointing out that the emergence constraints are
+      stronger than "convolutional neural network": a deep convolutional network has a fixed number
+      of layers that implicitly prescribes the rounds of information propagation. The emergence
+      constraints require a single local rule applied repeatedly until convergence, with no
+      architectural partitioning into rounds.
+    </p>
+
+    <p>
+      The experimental question of this paper can now be stated precisely: <em>on a system
+      satisfying the emergence constraints, can ordered structure arise spontaneously to perform
+      syntactic processing that satisfies all three criteria?</em>
+    </p>
+
+    <h3 id="prior-work">2.3 Relation to Prior Work</h3>
+
+    <p>
+      This question connects to three existing lines of research.
+    </p>
+
+    <p>
+      The first is <em>linguistic structure inside neural networks</em>. That neural networks
+      implicitly acquire representations correlated with linguistic structure is an observation
+      with a clear lineage. Manning et al.<cite data-key="Manning-2020"></cite> surveyed the
+      evidence that self-supervised training yields language-like structure inside ANNs; Lake and
+      Baroni<cite data-key="Lake-2018"></cite> tightened the pressure test on compositional
+      generalization; McCoy et al.<cite data-key="McCoy-2019"></cite> warned that "getting it
+      right" does not always mean "getting it right for the right reasons." We share the source
+      of this question while shrinking it to a scale at which the inside can be directly inspected.
+    </p>
+
+    <p>
+      The second is <em>the expressive power of neural networks on formal languages</em>: which
+      classes of language RNNs and Transformers can recognize, how much memory they require, and
+      where the boundary of Turing completeness
+      lies<cite data-key="Siegelmann-1992,Weiss-2020,Hewitt-2020,Yao-2023,Bhattamishra-2020"></cite>.
+      For the cellular automaton used in this paper, the expressive-power question is trivial: CA
+      has been proven Turing-complete<cite data-key="Cook-2004"></cite> and can in principle compute
+      any computable function. But Turing completeness only answers "can it?", not "in what form?"
+      This paper is concerned with the latter.
+    </p>
+
+    <p>
+      The third is <em>neural cellular automata</em>. Since Mordvintsev et
+      al.<cite data-key="Mordvintsev-2020"></cite> first introduced them, NCAs have been applied
+      to 3D construction<cite data-key="Sudhakaran-2021"></cite>, self-classification<cite data-key="Randazzo-2020"></cite>,
+      control tasks<cite data-key="Variengien-2021"></cite>, and attention-augmented
+      variants<cite data-key="Tesfaldet-2022"></cite>. The present paper is the first application
+      of NCAs to the membership problem on a formal language.
+    </p>
+
+    <!-- ──────────────── 3. EXPERIMENTAL SETUP ──────────────── -->
+
+    <h2 id="setup">3. Experimental Setup</h2>
+
+    <p>
+      The experimental task must satisfy two conditions: it must genuinely require hierarchical
+      analysis (otherwise the first criterion for syntactic processing cannot be tested), and it
+      must be simple enough to control and interpret. We choose an arithmetic-expression grammar.
+      It shares the core syntactic features of natural language (hierarchical constituent structure,
+      recursive nesting) without the additional complexity introduced by semantic and pragmatic
+      factors. Concretely, the membership problem is defined on the following grammar:
+    </p>
+
+    $$E \to E + T \mid T, \quad T \to T \times F \mid F, \quad F \to (E) \mid \text{id}$$
+
+    <p>
+      Converted to Chomsky normal form this yields 5 tokens, 11 non-terminals, and 9 binary rules.
+      Given a token sequence, the model decides whether it is a legal expression. The grammar has
+      operator precedence and recursive nesting; its CKY chart is non-trivial.
+    </p>
+
+    <p>
+      The model is a 2D NCA defined on an $L \times L$ grid, with $C = 2$ state channels and
+      18,658 parameters. The grid is indexed by the matrix convention: cell $(i, j)$ lies in the
+      $i$-th row (corresponding to the $i$-th token of the sequence) and the $j$-th column
+      (corresponding to the $j$-th token). At $t = 0$ the grid is completely uniform (all zeros).
+      The update rule is:
+    </p>
+
+    $$\mathbf{h}_{t+1}(i,j) = \sigma\!\bigl(W_h \cdot \mathrm{relu}(W_2 \cdot \mathrm{relu}(W_1 \cdot [\mathbf{e}_i;\, \mathbf{e}_j;\, W_s \mathbf{h}_t(i,j)]))\bigr)$$
+
+    <p>
+      where $\mathbf{e}_i, \mathbf{e}_j \in \mathbb{R}^d$ are the learned embeddings of the $i$-th
+      and $j$-th tokens ($d = 16$), $W_s$ projects the current state into the embedding space,
+      $W_1, W_2$ are $3 \times 3$ convolution kernels, $W_h$ is a $1 \times 1$ output head, and
+      $\sigma$ is the sigmoid. Token information is injected externally at every step; it is not
+      stored on the grid.
+    </p>
+
+    <p>
+      This architecture satisfies the four emergence constraints stated above: the receptive field
+      is a $3 \times 3$ neighborhood (local connectivity); $W_1, W_2, W_h$ are shared across all
+      spatial positions and all time steps (rule sharing); no external algorithm decides the update
+      order (no external coordination); all cells update in parallel at the same discrete step
+      (simultaneous evolution). From the perspective of rule-execution dynamics, this is a standard
+      cellular automaton; the only difference is that the rule is learned rather than hand-designed.
+    </p>
+
+    <p>
+      The supervision signal is only 1 bit: the upper-right cell $(0, L\!-\!1)$, the position that
+      spans the entire sequence, has its channel 0 trained by BCE loss to predict sequence legality.
+      The remaining $L^2 \times C - 1$ grid values receive no supervision whatsoever. Training data
+      is generated on the fly (batch size 64), with sequence length $L \le 12$ and balanced positive
+      and negative samples. For each training sample, the number of NCA iterations is sampled
+      uniformly from $[3, \max(6, 2L)]$, forcing the model to produce correct predictions at
+      varying iteration depths. The optimizer is Adam (learning rate $10^{-3}$); training converges
+      within roughly 2000 gradient steps.
+    </p>
+
+    <p>
+      At test time the NCA iterates until convergence ($\max |\mathbf{h}_{t+1} - \mathbf{h}_t|
+      &lt; \epsilon = 0.01$), with a step cap of $\max(50, L)$. OOD evaluation uses a balanced
+      protocol: at each test length, 100 legal flat expressions and 100 constructively illegal
+      sequences.
+    </p>
+
+    <p>
+      To probe universality, we train the same architecture on five additional languages (varying
+      only the training data): Dyck-1 (matched parentheses, 2
+      tokens), Dyck-2 (two kinds of parentheses, 4 tokens)<cite data-key="Suzgun-2019"></cite>,
+      NL Agreement (subject-verb agreement, 7
+      tokens)<cite data-key="Linzen-2016,Marvin-2018"></cite>, three context-free grammars, plus
+      $a^*$ (all-$a$ sequences) and $a^* b^*$ ($a$'s followed by $b$'s), two regular languages
+      serving as negative controls.
+    </p>
+
+    <!-- ──────────────── 4. EXPERIMENTS ──────────────── -->
+
+    <h2 id="experiments">4. Experiments</h2>
+
+    <h3 id="emergence-of-syntax">4.1 The Emergence of Syntax</h3>
+
+    <p>
+      We have laid down three criteria for syntactic processing: expressive power beyond the
+      regular languages, systematic productivity, and syntactically relevant internal organization.
+      We have also established that our model is a system driven by local interaction alone. The
+      question now is: can such a system satisfy all three at once?
+    </p>
+
+    <p>
+      Training converges within about 2000 steps. The converged model reaches 100% classification
+      accuracy on the training distribution ($L \le 12$). The membership problem for arithmetic
+      expressions genuinely requires the expressive power of a context-free grammar; in this
+      sense, the first criterion is met.
+    </p>
+
+    <p>
+      The second criterion demands systematic productivity. If the model had merely memorized the
+      statistical regularities of the training distribution, it should fail rapidly outside that
+      distribution. In fact, on sequences far beyond the training length ($L = 50, 100, 500$, all
+      the way to $L = 1000$, more than 80 times the training length), the model maintains 100%
+      accuracy (Figure 1).
+    </p>
+
+    <figure class="l-page">
+      <img src="figures/fig_length_gen.png" alt="Length generalization results">
+      <figcaption>
+        <strong>Figure 1.</strong> Length generalization. Left: balanced OOD accuracy across seven
+        lengths from the training regime ($L \le 12$) through $L = 1000$; accuracy stays at 100%
+        across the entire range. Right: convergence steps scale near-linearly with sequence length.
+      </figcaption>
+    </figure>
+
+    <p>
+      A detail worth explaining: training samples are generated on the fly within the window
+      $L \le 12$, and in that window the overwhelming majority of randomly sampled legal
+      expressions are flat. The main model therefore generalizes in the flat direction to very long
+      sequences, but on purely nested inputs of depth $\ge 2$ it fails from the start. When we
+      explicitly include depth 2&ndash;4 nested expressions at roughly 30% of training samples
+      (deep augmentation), the same architecture generalizes to depth 10 on pure nested inputs and
+      depth 7 on mixed depth-length inputs (Figure 2).
+    </p>
+
+    <figure class="l-page">
+      <img src="figures/fig_depth_gen.png" alt="Depth generalization results">
+      <figcaption>
+        <strong>Figure 2.</strong> Depth generalization on pure-nested (left) and mixed
+        depth-length (right) inputs, for the main model (Standard) and the deep-augmented variant.
+        The main model handles only depths 0 and 1; the deep-augmented variant reaches depth 10 on
+        pure nested and depth 7 on mixed.
+      </figcaption>
+    </figure>
+
+    <p>
+      Regardless of which direction one looks, a structured mechanism operating stably outside the
+      training distribution has emerged: past the boundary of any finite-state machine in the
+      length direction, and into nesting structures never seen during training in the depth
+      direction. The second criterion is met.
+    </p>
+
+    <p>
+      The third criterion is the most important, and the hardest. It requires that getting it
+      right passes through some internal organization. An input-output black box, even if it
+      satisfies the first two criteria, does not count as syntactic processing: the essence of
+      syntax is processing of structure, not merely reacting to structured inputs. We must open
+      the model up.
+    </p>
+
+    <p>
+      Before inference begins, the $L \times L$ grid is completely uniform: all cells are zero,
+      carrying no information about the input, let alone any structure. After iterative relaxation,
+      the grid self-organizes into a highly ordered activation pattern. This fact deserves emphasis:
+      $L^2 \times C - 1$ grid values receive no supervision at all; their ordered organization is
+      entirely spontaneous.
+    </p>
+
+    <figure class="l-page">
+      <img src="figures/fig_hero.png" alt="Proto-CKY emergence compared to CKY algorithm">
+      <figcaption>
+        <strong>Figure 3.</strong> Top row: NCA grid (channel 0) at iteration steps $t = 1..5$
+        and after convergence, from a zero initialization. Bottom row: CKY chart (NT $E$ indicator)
+        revealed incrementally by span length. Both processes fill the upper-triangular chart from
+        smallest spans outward; NCA does so by local wavefront, CKY by an external span-length
+        schedule.
+      </figcaption>
+    </figure>
+
+    <p>
+      We name this ordered representation <em>Proto-CKY</em> (Figure 3). It shares a geometry with
+      the CKY chart: both organize token pairs on a span lattice. But its internal mechanism
+      differs substantially from CKY's. CKY fills the chart by discrete enumeration; Proto-CKY
+      converges on the grid by continuous relaxation. CKY is choreographed by an external algorithm
+      proceeding in order of span length; Proto-CKY is produced by a single local rule applied
+      repeatedly until it reaches an attractor.
+    </p>
+
+    <!-- Demo moved to top of page -->
+
+    <h3 id="not-noise">4.2 Proto-CKY Is Not Noise</h3>
+
+    <p>
+      A natural suspicion is that the ordered representation is merely a byproduct that any 2D NCA
+      architecture would produce on any sequence-classification task. If so, it should appear
+      indiscriminately across tasks, regardless of whether they involve hierarchical structure.
+    </p>
+
+    <p>
+      The most direct test is to find tasks that do not require syntax. We train the same
+      architecture on two regular languages: $a^*$ (all-$a$ sequences) and $a^* b^*$ ($a$'s
+      followed by $b$'s). Both models successfully learn their respective tasks, but both grids
+      remain flat: the variance of the internal representation is $1.5 \times 10^{-3}$ and
+      $4.6 \times 10^{-3}$, respectively, roughly two orders of magnitude below the $0.194$
+      measured on the arithmetic grammar. The ordered representation is not a default behavior
+      of NCAs on arbitrary tasks.
+    </p>
+
+    <p>
+      Conversely, if the ordered representation is related to syntax, it should recur across
+      different syntactic tasks. We train the same architecture separately on three other
+      context-free grammars — Dyck-1, Dyck-2, and NL Agreement — varying only the training data
+      and no part of the architecture. All four grammars independently produce ordered
+      representations (Figure 4).
+    </p>
+
+    <figure class="l-page">
+      <img src="figures/fig_four_grammar.png" alt="Converged grids for four context-free grammars">
+      <figcaption>
+        <strong>Figure 4.</strong> Converged NCA grids for the four context-free grammars
+        (arithmetic, Dyck-1, Dyck-2, NL Agreement), all sharing the same architecture and
+        training procedure and differing only in training data. The ordered representation emerges
+        independently on each grammar.
+      </figcaption>
+    </figure>
+
+    <p>
+      Table 1 presents the results across all six languages side by side. Grid variance exhibits a
+      two-order-of-magnitude gap between the regular languages and the CFGs. The internal
+      activations on the four CFGs further show systematic positive correlation with their
+      respective CKY charts ($r \approx 0.2\text{–}0.7$).
+    </p>
+
+    <figure>
+      <table>
+        <thead>
+          <tr><th>Language</th><th>Type</th><th>Grid variance</th><th>Pearson $r$</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>$a^*$</td><td>Regular</td><td>0.003</td><td>—</td></tr>
+          <tr><td>$a^* b^*$</td><td>Regular</td><td>0.005</td><td>—</td></tr>
+          <tr style="border-top: 1px solid rgba(0,0,0,0.15)"><td>Dyck-1</td><td>CFG</td><td>0.101</td><td>0.22</td></tr>
+          <tr><td>Dyck-2</td><td>CFG</td><td>0.145</td><td>0.25</td></tr>
+          <tr><td>Arithmetic</td><td>CFG</td><td>0.191</td><td>0.71</td></tr>
+          <tr><td>NL Agreement</td><td>CFG</td><td>0.204</td><td>0.22</td></tr>
+        </tbody>
+      </table>
+      <figcaption>
+        <strong>Table 1.</strong> Internal organization across six languages. Grid variance
+        measures whether the NCA develops non-trivial internal structure. Pearson $r$ measures
+        alignment between that structure and the CKY chart. The two regular languages have
+        variance below $0.005$; the four CFGs have variance above $0.1$; there are no
+        intermediate values.
+      </figcaption>
+    </figure>
+
+    <h3 id="not-copy">4.3 Proto-CKY Is Not a Copy of CKY</h3>
+
+    <p>
+      Since Proto-CKY is functionally aligned with the CKY chart, one might ask: has the NCA
+      simply learned to imitate the CKY algorithm internally? If so, the emergence would be less
+      striking; it would be nothing more than a learned clone of a known algorithm.
+    </p>
+
+    <p>
+      Let us check directly. If the NCA were copying CKY, its internal activations should be highly
+      consistent with the CKY chart, and we should expect a correlation coefficient near 1. The
+      measured Pearson correlation is $r = 0.709$ (for the start non-terminal $E$, on the
+      representative expression <code>id + id * id</code>; the randomly-initialized baseline is
+      $r \approx -0.087$, standard deviation $0.077$). There is systematic positive correlation,
+      but $r = 0.71$ is far from a copy. The two correspond, but they are plainly not the same
+      thing (Figure 5).
+    </p>
+
+    <figure class="l-page">
+      <img src="figures/fig_pearson.png" alt="Pearson correlation between NCA and CKY chart">
+      <figcaption>
+        <strong>Figure 5.</strong> Left: Pearson $r$ between NCA channel activations and CKY-chart
+        non-terminal indicators on the representative expression <code>id + id * id</code>, broken
+        down by non-terminal. Right: aggregate $r$ between channel 0 and the E non-terminal on
+        200 samples, compared to a randomly-initialized NCA baseline.
+      </figcaption>
+    </figure>
+
+    <p>
+      Our understanding of Proto-CKY's internal structure remains rather limited. But one thing is
+      clear: it is not a copy of CKY. It shares CKY's function — organizing tokens into
+      hierarchical constituents — but it does so through a different and not yet fully understood
+      internal implementation. That two fundamentally different computational mechanisms, discrete
+      enumeration and continuous relaxation, converge functionally is itself a striking phenomenon.
+    </p>
+
+    <h3 id="not-coincidence">4.4 Proto-CKY Is Not a Coincidence</h3>
+
+    <p>
+      So far we have ruled out two alternative explanations: Proto-CKY is not architectural noise,
+      and it is not a copy of CKY. But it could still be fragile — a coincidence that happens to
+      appear under a particular random seed or particular hyperparameter setting.
+    </p>
+
+    <p>
+      Consider the simplest robustness check. We train the same architecture on 10 different random
+      seeds. All 10 runs produce ordered representations; 9 of them reach 100% balanced OOD
+      accuracy at $L = 500$, and the tenth reaches 93.3%. The Pearson $r$ measured per seed has a
+      mean of $0.60$ (standard deviation $0.10$). In a capacity ablation, reducing the hidden
+      dimension from $d = 16$ to $d = 4$ (shrinking the parameter count from 18,658 to 1,210, a
+      15-fold reduction) preserves 100% OOD accuracy at $L = 500$, and the ordered representation
+      still appears (Table 2).
+    </p>
+
+    <figure>
+      <table>
+        <thead>
+          <tr><th>Setting</th><th>Params</th><th>In-dist</th><th>$L = 500$ OOD</th><th>Pearson $r$</th></tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="5" style="font-style:italic; color:rgba(0,0,0,0.5); padding-top:0.5em">Seed stability ($d = 16$, 10 seeds)</td></tr>
+          <tr><td>Best seed</td><td>18,658</td><td>100%</td><td>100%</td><td>—</td></tr>
+          <tr><td>Worst seed</td><td>18,658</td><td>100%</td><td>93.3%</td><td>—</td></tr>
+          <tr><td>Mean &plusmn; std</td><td>18,658</td><td>99.98 &plusmn; 0.06%</td><td>99.33 &plusmn; 2.11%</td><td>0.60 &plusmn; 0.10</td></tr>
+          <tr><td colspan="5" style="font-style:italic; color:rgba(0,0,0,0.5); padding-top:0.5em">Capacity ablation (single seed)</td></tr>
+          <tr><td>$d = 4$</td><td>1,210</td><td>97.4%</td><td>100%</td><td>—</td></tr>
+          <tr><td>$d = 8$</td><td>4,722</td><td>99.6%</td><td>100%</td><td>—</td></tr>
+          <tr><td>$d = 16$ (main)</td><td>18,658</td><td>100%</td><td>100%</td><td>0.71</td></tr>
+          <tr><td>$d = 32$</td><td>74,178</td><td>100%</td><td>100%</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <figcaption>
+        <strong>Table 2.</strong> Robustness across random seeds and model capacities. Top:
+        10-seed stability; the worst seed reaches 93.3% on $L = 500$ OOD, the other nine reach
+        100%. Bottom: single-seed runs across hidden dimensions; the model remains stable down
+        to roughly 1/15 of the main parameter count.
+      </figcaption>
+    </figure>
+
+    <p>
+      Injecting Gaussian noise ($\sigma = 1.0$) into the grid at an arbitrary step during
+      inference, or resetting the entire state to zero, the model recovers to 100% accuracy in
+      every case, at the cost of additional convergence steps. Structure, once destroyed,
+      spontaneously regenerates. This is not the behavior of a fragile artifact: fragile things,
+      once broken, do not regrow on their own (Figure 6).
+    </p>
+
+    <figure class="l-page">
+      <img src="figures/fig_interventions.png" alt="Causal intervention experiments">
+      <figcaption>
+        <strong>Figure 6.</strong> Causal interventions. Injecting Gaussian noise at various
+        inference steps, resetting the state to zero, and region freezing all recover full accuracy
+        (with extra convergence steps), while spatial shuffling every step collapses the dynamics.
+        Structure is regenerated from local rules once the geometry is intact.
+      </figcaption>
+    </figure>
+
+    <p>
+      Further intervention experiments reveal what Proto-CKY depends on. Freezing 70% of the grid
+      cells drops accuracy from 100% to 85%; freezing 50% still yields 92%; freezing 30% still
+      yields 99%. Most cells are not irreplaceable parts; they are redundant. But randomly
+      shuffling the spatial positions of all cells at every inference step (keeping all values
+      intact, only changing their relative positions on the grid) collapses accuracy from 100% to
+      54%, with 76% of samples failing to converge. Proto-CKY's function depends on its spatial
+      organization, not on the values of individual cells within that organization (Table 3).
+    </p>
+
+    <figure>
+      <table>
+        <thead>
+          <tr><th>Intervention</th><th>Configuration</th><th>Accuracy</th><th>Note</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Noise injection</td><td>$\sigma \in [0.1, 1.0]$, at step 1–5</td><td>100%</td><td>recovers</td></tr>
+          <tr><td>State reset</td><td>reset at step 1, 2, 3, 5, 10</td><td>100%</td><td>recovers</td></tr>
+          <tr><td>Spatial shuffle (single)</td><td>at step 1, 2, 3, or 5</td><td>100%</td><td>recovers</td></tr>
+          <tr><td>Spatial shuffle (sustained)</td><td>at every step</td><td>54.0%</td><td>76% non-conv.</td></tr>
+          <tr><td>Region freeze</td><td>random 30% of cells</td><td>98.7%</td><td></td></tr>
+          <tr><td>Region freeze</td><td>random 50% of cells</td><td>92.3%</td><td></td></tr>
+          <tr><td>Region freeze</td><td>random 70% of cells</td><td>84.7%</td><td></td></tr>
+          <tr><td>Region freeze</td><td>random 90% of cells</td><td>60.3%</td><td></td></tr>
+          <tr><td>Region freeze</td><td>upper triangle (chart area)</td><td>85.3%</td><td>heuristic floor</td></tr>
+          <tr><td>Region freeze</td><td>lower triangle (non-chart)</td><td>100%</td><td></td></tr>
+          <tr><td>Region freeze</td><td>diagonal</td><td>92.7%</td><td></td></tr>
+        </tbody>
+      </table>
+      <figcaption>
+        <strong>Table 3.</strong> Causal interventions during inference. Noise injection, state
+        reset, and single spatial shuffles all recover; sustained shuffling collapses the dynamics.
+        Region freezing degrades gracefully with the fraction frozen.
+      </figcaption>
+    </figure>
+
+    <!-- ──────────────── 5. DISCUSSION ──────────────── -->
+
+    <h2 id="discussion">5. Discussion</h2>
+
+    <h3 id="what-observed">5.1 What Have We Observed?</h3>
+
+    <p>
+      Let us step back and ask this question.
+    </p>
+
+    <p>
+      In the preceding sections we observed an ordered, spontaneously emerging internal
+      representation. It satisfies three operational criteria; it is quantitatively correlated with
+      the CKY chart without being equal to it; it appears stably across seeds, grammars, and
+      capacities; it self-repairs after perturbation. We gave it a name: Proto-CKY. <em>But from
+      an ontological standpoint, what kind of thing have we actually observed?</em>
+    </p>
+
+    <p>
+      Proto-CKY possesses properties that no mathematical object can have: it is continuous,
+      finite-precision, self-repairing, and still functional when most of its cells are frozen.
+      These are properties of a physical process, not of a symbolic system. This forces us to
+      confront a more primitive question: <em>what is "syntax"?</em> In the conventions of formal
+      language theory, "syntax" names a symbolic object: context-free grammars, derivation rules,
+      parse trees, the CKY algorithm. It is zero-error, unbounded in capacity, and independent of
+      any physical substrate. It is mathematically complete; its "existence" does not depend on any
+      particular implementation.
+    </p>
+
+    <p>
+      But the word "syntax" has another use. When we say "humans command syntax," we plainly do not
+      mean a mathematical object. We mean a processing activity that takes place on a physical
+      substrate: finite-capacity, fooled by garden-paths, collapsing at depth 3 or more, varying
+      among individuals on marginal grammaticality. What humans "command" is not the object in
+      Plato's heaven. It is a physical process, one broadly aligned in function with that
+      mathematical object but retaining a distance peculiar to physical realization.
+    </p>
+
+    <p>
+      The word "syntax" has in fact always carried two ontologically distinct meanings: one a
+      mathematical object, the other a physical process. The two are rarely distinguished
+      explicitly, because in the formal-language tradition the mathematical object is taken by
+      default as the primary subject of study, and physical realization is treated as "engineering
+      detail." But when we confront an object that has emerged spontaneously from local rules, this
+      default ordering no longer holds. What emerges is, by definition, not and cannot be a
+      mathematical object; it is physical.
+    </p>
+
+    <p>
+      Proto-CKY belongs to the latter category. It is not an instance of "syntax" in the
+      mathematical-object sense. It belongs to the family where "humans command syntax" also sits:
+      a physical process, carrying all the hallmarks of physical realization. We named it Proto-CKY
+      because its relation to CKY is that of a physical prototype to a mathematical ideal: aligned
+      in function, separated by a measurable distance in form.
+    </p>
+
+    <p>
+      This distance deserves to be taken seriously. If Proto-CKY were merely a numerical
+      approximation to CKY (the same function realized at finite precision), all its properties
+      should follow CKY's. Self-repair should not appear: a numerical approximation, once broken,
+      does not regrow. Redundancy should not appear: every cell of CKY is independently computed,
+      with no redundancy. Proto-CKY exhibits precisely these deviations. They tell us it is not a
+      shadow of CKY but a different class of object: a physical process with its own structure, one
+      that happens to align functionally with CKY.
+    </p>
+
+    <h3 id="geometry-dynamics">5.2 Geometry and Dynamics</h3>
+
+    <p>
+      Why does Proto-CKY arise here? We cannot give a complete answer, but we can point to two
+      necessary ingredients.
+    </p>
+
+    <p>
+      The first comes from the geometry of the 2D grid. Under a $3 \times 3$ receptive field, cell
+      $(i,j)$ is the position that, along the shortest path, can simultaneously receive influence
+      from token $i$ and token $j$. The upper triangle therefore becomes the natural coordinate
+      system for token-pair interaction under this locality constraint. At the same time, the
+      readout position $(0, L\!-\!1)$ can only access its $3 \times 3$ neighborhood. For the 1-bit
+      supervision signal to depend on global information, the model must organize some intermediate
+      representation on the interior grid to relay distant information. Geometry provides a natural
+      coordinate system; local supervision forces information to traverse the grid. Together they
+      form an inductive bias toward span-like organization.
+    </p>
+
+    <p>
+      But geometry explains only the coordinate system, not the content. Why does the system
+      converge to an ordered state along this coordinate system? This is the second ingredient:
+      dynamics. The self-repair experiments suggest that Proto-CKY is not a static pattern that
+      training has "placed" in the right position; it behaves more like an attractor of a dynamical
+      system, pulled back when displaced. The collapse under spatial shuffling further shows that
+      the existence of this attractor depends on correct spatial structure: values can be broken,
+      and the system recovers; but once the geometry is scrambled, the attractor itself ceases to
+      exist. Geometry provides the coordinate system, dynamics drives convergence; neither
+      suffices without the other.
+    </p>
+
+    <h3 id="open-questions">5.3 Open Questions</h3>
+
+    <p>
+      Even granting the geometry-plus-dynamics framework, many phenomena remain unexplained.
+    </p>
+
+    <p>
+      The internal organizational principles of Proto-CKY are the most conspicuous open question.
+      The converged grid displays an ordered continuous-field-like structure. Visually, one can
+      observe a tendency toward column-wise organization, but this tendency weakens as input length
+      grows, and the underlying mechanism remains unclear. More fundamentally: what are
+      Proto-CKY's cells encoding? Each cell of the CKY chart has a clear symbolic meaning (a set
+      of non-terminals). Proto-CKY's cells do not.
+    </p>
+
+    <p>
+      The CKY chart uses only the upper triangle ($i \le j$). The NCA grid has no such constraint;
+      the lower triangle also participates in updates and information propagation. What role does
+      the lower triangle play in Proto-CKY's function? More interestingly, the activation pattern
+      of the lower triangle is symmetric with that of the upper triangle, yet local-freezing
+      experiments suggest the lower triangle is in fact unnecessary for function.
+    </p>
+
+    <p>
+      Finally, and perhaps most fundamentally: Proto-CKY's constellation of properties —
+      self-repair under noise, robustness to local freezing, fragility under spatial shuffling —
+      evokes, in the physical picture, something closer to a crystal than to a clock. A clock's
+      order comes from deliberate engineering, with every gear playing a precise causal role. A
+      crystal's order comes from physical conditions: introduce impurities, and it is largely
+      unchanged; heat it, and it melts; cool it, and it recrystallizes; but alter the lattice
+      constant, and the same crystal will not form. This is not a rigorous theory, but it suggests
+      a direction: perhaps the right question is not "what does each cell of Proto-CKY do?" but
+      "what conditions make this kind of order inevitable?"
+    </p>
+
+    <!-- ──────────────── 6. CONCLUSION ──────────────── -->
+
+    <h2 id="conclusion">6. Conclusion</h2>
+
+    <p>
+      <strong>Structured, productive sequence processing can emerge spontaneously under minimal
+      physical constraints<cite data-key="Anderson-1972"></cite>. The form it takes, at least in
+      the one instance we have observed, is a physical prototype, not a mathematical
+      object.</strong>
+    </p>
+
+    <p>
+      Proto-CKY emerges under the constraints of 18,658 parameters, 1 bit of boundary supervision,
+      and purely local interaction. It satisfies three operational criteria for syntactic processing.
+      It appears independently on four context-free grammars and is absent on regular languages. It
+      is quantitatively correlated with the CKY chart in function but maintains a distance in form
+      peculiar to physical realization. This distance is not approximation error; it is information
+      about the physical substrate itself.
+    </p>
+
+    <p>
+      Taken as a starting point, Proto-CKY turns an object that would otherwise be difficult to
+      observe directly — namely <em>the form in which structured sequence processing emerges in
+      local-rule systems</em> — into a concrete instance that can be opened in full, inspected cell
+      by cell, and systematically ablated. On such an instance, many questions can now be asked
+      meaningfully: what its internal mechanism specifically is; whether it generalizes to other
+      families of formal languages; whether there are comparable properties between it and
+      biological language processing; whether it is of the same kind as what happens inside
+      large-scale neural language models. This paper does not answer these questions, but they can
+      now be asked of a concrete, inspectable object.
+    </p>
+
+    <p>
+      Syntax in the physical sense, as an object of study, is something quite different from
+      symbolic syntax. What this paper reports is one instance of it.
+    </p>
+
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+       APPENDIX
+       ════════════════════════════════════════════════════════ -->
+
+  <div class="sead-appendix">
+
+    <h3>Updates and Corrections</h3>
+    <p>If you see mistakes or want to suggest changes, please
+      <a href="https://github.com/sead-nca/paper-emergence-syntax/issues">create an issue on GitHub</a>.</p>
+
+    <h3>Reuse</h3>
+    <p>This article is distributed under the
+      <a href="https://arxiv.org/licenses/nonexclusive-distrib/1.0/">arXiv.org perpetual, non-exclusive license</a>.
+      Source code and interactive demo are available on
+      <a href="https://github.com/sead-nca/paper-emergence-syntax">GitHub</a>.
+      Figures reused from other sources don't fall under this license and can be
+      recognized by a note in their caption: "Figure from …".</p>
+
+    <h3>Citation</h3>
+    <p>For attribution in academic contexts, please cite this work as:</p>
+    <pre><code>Zichao Wei, "On the Emergence of Syntax by Means of Local Interaction", arXiv:2604.17857, 2026.</code></pre>
+    <p>BibTeX citation:</p>
+    <pre><code>@misc{wei2026emergence,
+  author = {Zichao Wei},
+  title  = {On the Emergence of Syntax by Means of Local Interaction},
+  year   = {2026},
+  eprint = {2604.17857},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CL}
+}</code></pre>
+
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+       BIBLIOGRAPHY (BibTeX — parsed by sead.js)
+       ════════════════════════════════════════════════════════ -->
+
+  <script type="text/bibtex">
+@misc{Brown-2020,
+  author = {Tom B. Brown and Benjamin Mann and Nick Ryder and Melanie Subbiah and others},
+  title = {Language Models Are Few-Shot Learners},
+  year = {2020},
+  doi = {10.48550/arXiv.2005.14165}
+}
+
+@inproceedings{Hewitt-2019-structural,
+  author = {John Hewitt and Christopher D. Manning},
+  title = {A Structural Probe for Finding Syntax in Word Representations},
+  booktitle = {Proceedings of NAACL-HLT},
+  year = {2019},
+  doi = {10.18653/v1/N19-1419}
+}
+
+@article{Tenney-2019,
+  author = {Ian Tenney and Dipanjan Das and Ellie Pavlick},
+  title = {BERT Rediscovers the Classical NLP Pipeline},
+  journal = {Proceedings of ACL},
+  year = {2019},
+  doi = {10.18653/v1/P19-1452}
+}
+
+@article{Belinkov-2019,
+  author = {Yonatan Belinkov and James Glass},
+  title = {Analysis Methods in Neural Language Processing: A Survey},
+  journal = {Transactions of the ACL},
+  volume = {7},
+  pages = {49--72},
+  year = {2019},
+  doi = {10.1162/tacl_a_00254}
+}
+
+@inproceedings{Hewitt-2019-Designing,
+  author = {John Hewitt and Percy Liang},
+  title = {Designing and Interpreting Probes with Control Tasks},
+  booktitle = {Proceedings of EMNLP-IJCNLP},
+  year = {2019},
+  doi = {10.18653/v1/D19-1275}
+}
+
+@inproceedings{Pimentel-2020,
+  author = {Tiago Pimentel and Josef Valvoda and Rowan Hall Maudslay and Ran Zmigrod and Adina Williams and Ryan Cotterell},
+  title = {Information-Theoretic Probing for Linguistic Structure},
+  booktitle = {Proceedings of ACL},
+  year = {2020},
+  doi = {10.18653/v1/2020.acl-main.420}
+}
+
+@article{Younger-1967,
+  author = {Daniel H. Younger},
+  title = {Recognition and Parsing of Context-Free Languages in Time $n^3$},
+  journal = {Information and Control},
+  volume = {10},
+  number = {2},
+  pages = {189--208},
+  year = {1967}
+}
+
+@article{Mordvintsev-2020,
+  author = {Alexander Mordvintsev and Ettore Randazzo and Eyvind Niklasson and Michael Levin},
+  title = {Growing Neural Cellular Automata},
+  journal = {Distill},
+  year = {2020},
+  url = {https://distill.pub/2020/growing-ca/}
+}
+
+@article{Chomsky-1956,
+  author = {Noam Chomsky},
+  title = {Three Models for the Description of Language},
+  journal = {IEEE Transactions on Information Theory},
+  volume = {2},
+  number = {3},
+  pages = {113--124},
+  year = {1956},
+  doi = {10.1109/TIT.1956.1056813}
+}
+
+@incollection{Bever-2013,
+  author = {Thomas G. Bever},
+  title = {The Cognitive Basis for Linguistic Structures},
+  booktitle = {Language down the Garden Path},
+  publisher = {Oxford University Press},
+  year = {2013},
+  doi = {10.1093/acprof:oso/9780199677139.003.0001}
+}
+
+@article{Frazier-1982,
+  author = {Lyn Frazier and Keith Rayner},
+  title = {Making and Correcting Errors during Sentence Comprehension},
+  journal = {Cognitive Psychology},
+  volume = {14},
+  number = {2},
+  pages = {178--210},
+  year = {1982},
+  doi = {10.1016/0010-0285(82)90008-1}
+}
+
+@article{Miller-1963,
+  author = {George A. Miller and Noam Chomsky},
+  title = {Finitary Models of Language Users},
+  journal = {Handbook of Mathematical Psychology},
+  year = {1963}
+}
+
+@article{Gibson-1998,
+  author = {Edward Gibson},
+  title = {Linguistic Complexity: Locality of Syntactic Dependencies},
+  journal = {Cognition},
+  volume = {68},
+  number = {1},
+  pages = {1--76},
+  year = {1998},
+  doi = {10.1016/S0010-0277(98)00034-1}
+}
+
+@book{Schutze-2016,
+  author = {Carson T. Sch{\"u}tze},
+  title = {The Empirical Base of Linguistics},
+  publisher = {Language Science Press},
+  year = {2016}
+}
+
+@misc{Schaeffer-2024,
+  author = {Rylan Schaeffer and Brando Miranda and Sanmi Koyejo},
+  title = {Are Emergent Abilities of Large Language Models a Mirage?},
+  year = {2024},
+  journal = {NeurIPS},
+  doi = {10.48550/arXiv.2304.15004}
+}
+
+@article{Anderson-1972,
+  author = {P. W. Anderson},
+  title = {More Is Different: Broken Symmetry and the Nature of the Hierarchical Structure of Science},
+  journal = {Science},
+  volume = {177},
+  number = {4047},
+  pages = {393--396},
+  year = {1972},
+  doi = {10.1126/science.177.4047.393}
+}
+
+@inproceedings{Vaswani-2017,
+  author = {Ashish Vaswani and Noam Shazeer and Niki Parmar and Jakob Uszkoreit and Llion Jones and Aidan N. Gomez and Lukasz Kaiser and Illia Polosukhin},
+  title = {Attention Is All You Need},
+  booktitle = {NeurIPS},
+  year = {2017}
+}
+
+@article{Manning-2020,
+  author = {Christopher D. Manning and Kevin Clark and John Hewitt and Urvashi Khandelwal and Omer Levy},
+  title = {Emergent Linguistic Structure in Artificial Neural Networks Trained by Self-Supervision},
+  journal = {PNAS},
+  volume = {117},
+  number = {48},
+  pages = {30046--30054},
+  year = {2020},
+  doi = {10.1073/pnas.1907367117}
+}
+
+@inproceedings{Lake-2018,
+  author = {Brenden M. Lake and Marco Baroni},
+  title = {Generalization without Systematicity: On the Compositional Skills of Sequence-to-Sequence Recurrent Networks},
+  booktitle = {ICML},
+  year = {2018}
+}
+
+@inproceedings{McCoy-2019,
+  author = {R. Thomas McCoy and Ellie Pavlick and Tal Linzen},
+  title = {Right for the Wrong Reasons: Diagnosing Syntactic Heuristics in Natural Language Inference},
+  booktitle = {Proceedings of ACL},
+  year = {2019},
+  doi = {10.18653/v1/P19-1334}
+}
+
+@article{Siegelmann-1992,
+  author = {Hava T. Siegelmann and Eduardo D. Sontag},
+  title = {On the Computational Power of Neural Nets},
+  journal = {Journal of Computer and System Sciences},
+  volume = {50},
+  number = {1},
+  pages = {132--150},
+  year = {1995},
+  doi = {10.1006/jcss.1995.1013}
+}
+
+@inproceedings{Weiss-2020,
+  author = {Gail Weiss and Yoav Goldberg and Eran Yahav},
+  title = {Extracting Automata from Recurrent Neural Networks Using Queries and Counterexamples},
+  booktitle = {ICML},
+  year = {2018}
+}
+
+@inproceedings{Hewitt-2020,
+  author = {John Hewitt and Michael Hahn and Surya Ganguli and Percy Liang and Christopher D. Manning},
+  title = {RNNs Can Generate Bounded Hierarchical Languages with Optimal Memory},
+  booktitle = {Proceedings of EMNLP},
+  year = {2020},
+  doi = {10.18653/v1/2020.emnlp-main.156}
+}
+
+@misc{Yao-2023,
+  author = {Shunyu Yao and Binghui Peng and Christos Papadimitriou and Karthik Narasimhan},
+  title = {Self-Attention Networks Can Process Bounded Hierarchical Languages},
+  year = {2023},
+  doi = {10.48550/arXiv.2210.10680}
+}
+
+@misc{Bhattamishra-2020,
+  author = {Satwik Bhattamishra and Kabir Ahuja and Navin Goyal},
+  title = {On the Ability and Limitations of Transformers to Recognize Formal Languages},
+  year = {2020},
+  doi = {10.48550/arXiv.2009.11264}
+}
+
+@article{Cook-2004,
+  author = {Matthew Cook},
+  title = {Universality in Elementary Cellular Automata},
+  journal = {Complex Systems},
+  volume = {15},
+  number = {1},
+  pages = {1--40},
+  year = {2004},
+  doi = {10.25088/ComplexSystems.15.1.1}
+}
+
+@misc{Sudhakaran-2021,
+  author = {Shyam Sudhakaran and Djordje Grbic and Siyan Li and Adam Katona and Elias Najarro and Claire Glanois and Sebastian Risi},
+  title = {Growing 3D Artefacts and Functional Machines with Neural Cellular Automata},
+  year = {2021},
+  doi = {10.48550/arXiv.2103.08737}
+}
+
+@misc{Randazzo-2020,
+  author = {Ettore Randazzo and Alexander Mordvintsev and Eyvind Niklasson and Michael Levin},
+  title = {Self-classifying MNIST Digits},
+  journal = {Distill},
+  year = {2020},
+  url = {https://distill.pub/2020/selforg/mnist/}
+}
+
+@misc{Variengien-2021,
+  author = {Alexandre Variengien and Sidney Pontes-Filho and Tom Glover and Stefano Nichele},
+  title = {Towards Self-Organized Control: Using Neural Cellular Automata to Robustly Control a Cart-Pole Agent},
+  year = {2021},
+  doi = {10.48550/arXiv.2106.15240}
+}
+
+@misc{Tesfaldet-2022,
+  author = {Mattie Tesfaldet and Derek Nowrouzezahrai and Christopher Pal},
+  title = {Attention-based Neural Cellular Automata},
+  year = {2022},
+  doi = {10.48550/arXiv.2211.01233}
+}
+
+@misc{Suzgun-2019,
+  author = {Mirac Suzgun and Yonatan Belinkov and Stuart M. Shieber},
+  title = {On Evaluating the Generalization of LSTM Models in Formal Languages},
+  year = {2019},
+  doi = {10.48550/arXiv.1811.01001}
+}
+
+@article{Linzen-2016,
+  author = {Tal Linzen and Emmanuel Dupoux and Yoav Goldberg},
+  title = {Assessing the Ability of LSTMs to Learn Syntax-Sensitive Dependencies},
+  journal = {Transactions of the ACL},
+  volume = {4},
+  pages = {521--535},
+  year = {2016},
+  doi = {10.1162/tacl_a_00115}
+}
+
+@inproceedings{Marvin-2018,
+  author = {Rebecca Marvin and Tal Linzen},
+  title = {Targeted Syntactic Evaluation of Language Models},
+  booktitle = {Proceedings of EMNLP},
+  year = {2018},
+  doi = {10.18653/v1/D18-1151}
+}
+  </script>
+
+  <script src="demo.js"></script>
+
+</body>
+</html>
