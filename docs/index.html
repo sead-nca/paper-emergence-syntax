@@ -856,6 +856,16 @@ body d-article .work-card:has(.plate) > p:first-child{margin:0;text-wrap:balance
 .discussion .giscus,main > .giscus{grid-column:text;margin:44px auto 0;width:min(704px,calc(100% - 32px))}
 body d-article .work-card:focus-within{outline:2px solid var(--green);outline-offset:5px}
 body d-article .work-card > p:last-child a:after{white-space:nowrap}
+
+.edition nav a.to-thread:after{content:"↓"}
+.thread{grid-column:text;min-width:0;margin-top:3rem;border-top:1px solid var(--hair)}
+.thread-heading{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0}
+.thread-heading h2{margin:0;color:var(--pine);font:500 30px/1.2 var(--serif);letter-spacing:-.025em}
+.thread-heading a{color:var(--green);font:500 13px var(--sans);text-decoration:none}
+.thread-heading a:hover{text-decoration:underline;text-underline-offset:4px}
+.thread .giscus[hidden]{display:block;visibility:hidden;min-height:0;max-height:0;overflow:hidden}
+@media(max-width:385px){.edition:has(.to-thread) nav{gap:9px}.edition nav a:has(~ .to-thread):after{content:none}}
+@media print{#sead-discussion{display:none}}
 </style>
 <style type="text/css">body d-article #abstract{margin-top:0.9em;font-size:27px}
 body d-article > div[id^=data-]{grid-column:middle}
@@ -979,7 +989,7 @@ body d-article .math.display{overflow-x:auto}
 </svg>
 SEAD</a>
 <span class="kind">Preprint</span>
-<nav><a href="https://arxiv.org/abs/2604.17857v2">arXiv v2</a><a href="https://github.com/sead-nca/paper-emergence-syntax">Code</a></nav>
+<nav><a href="https://arxiv.org/abs/2604.17857v2">arXiv v2</a><a href="https://github.com/sead-nca/paper-emergence-syntax">Code</a><a class="to-thread" href="#sead-discussion">Discuss</a></nav>
 </div>
 </header>
 <main id="quarto-content">
@@ -1559,6 +1569,56 @@ SEAD</a>
 <p>These observations do not weaken the main paper’s claim; they clarify it. The main paper does not claim that “the NCA achieves something the Transformer cannot.” A sufficiently large Transformer achieves the same behavioral-level generalization. The claim is something narrower and cleaner: <strong>when this behavior is observed on a minimal 18k-parameter, purely-local-interaction system, what does its internal form look like?</strong> The answer is an ordered grid, aligned with the geometry of the CKY chart and filled by a local wavefront. The Transformer’s form of success on the same task is different: it lies not on the geometry of the CKY chart but on the topology of attention sinks. Both architectures can “get it right”; only one produces Proto-CKY.</p>
 <p>There is a deeper distinction worth noting. The NCA’s Proto-CKY is a product of <strong>emergence</strong>: what is trained is the local rule, and the global structure is a spontaneous consequence of iterating that rule, never directly optimized. The Transformer’s attention sink is a product of <strong>learning</strong>: gradient descent directly shapes the weights of every layer, and the internal organization is a direct output of the optimization process. Both are “internal structures that appear after training,” but their generative mechanisms differ. Emergence grows from local rules; learning is sculpted by global optimization. This distinction echoes the operational definition of emergence in the main paper (§2): emergence requires local interaction without external coordination, and the Transformer’s global attention does not satisfy this constraint.</p>
 </d-article>
+<section class="base-grid" id="sead-discussion" aria-labelledby="discussion-heading">
+  <div class="thread">
+    <div class="thread-heading">
+      <h2 id="discussion-heading">Discussion</h2>
+      <a href="https://github.com/sead-nca/paper-emergence-syntax/discussions/1">GitHub ↗</a>
+    </div>
+    <div class="giscus" id="giscus" hidden data-repo="sead-nca/paper-emergence-syntax" data-repo-id="R_kgDOSIx8Vg" data-category="General" data-category-id="DIC_kwDOSIx8Vs4DNfWK" data-mapping="number" data-term="1"></div>
+  </div>
+</section>
+<script>
+(() => {
+  const box = document.getElementById('giscus');
+  const zh = document.documentElement.lang.startsWith('zh');
+  if (zh) {
+    document.getElementById('discussion-heading').textContent = '讨论';
+    document.querySelector('.edition .to-thread').textContent = '讨论';
+  }
+  if (!['http:', 'https:'].includes(location.protocol)) return;
+
+  // Keep the GitHub link usable without loading a third party in local copies.
+  function load() {
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    Object.assign(script.dataset, box.dataset, {
+      theme: 'light', lang: zh ? 'zh-CN' : 'en',
+      inputPosition: 'top', reactionsEnabled: '1', emitMetadata: '1'
+    });
+    document.body.appendChild(script);
+  }
+  window.addEventListener('message', event => {
+    if (event.origin !== 'https://giscus.app' ||
+        event.source !== box.querySelector('iframe')?.contentWindow) return;
+    const message = event.data?.giscus;
+    if (message?.error) box.hidden = true;
+    else if (message?.discussion?.id) box.hidden = false;
+  });
+  if (!('IntersectionObserver' in window) || new URLSearchParams(location.search).has('giscus')) {
+    load();
+  } else {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      load();
+    }, {rootMargin:'500px'});
+    observer.observe(box.parentElement);
+  }
+})();
+</script>
 </main>
 <!--
 Distill Template v2, Copyright 2018 The Distill Template Authors.

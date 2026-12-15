@@ -2,7 +2,7 @@
 
 Zichao Wei (Saarland University) · [arXiv:2604.17857v2](https://arxiv.org/abs/2604.17857v2)
 
-**[Interactive Paper](https://sead-nca.github.io/paper-emergence-syntax/)** · [Markdown source](article/index.md)
+**[Interactive Paper](https://sead-nca.github.io/paper-emergence-syntax/)** · [Markdown source](article/index.md) · [Discussion](https://github.com/sead-nca/paper-emergence-syntax/discussions/1)
 
 ## Summary
 
@@ -38,7 +38,7 @@ paper-emergence-syntax/
 
 ## Web edition
 
-The English text and figures follow the linked arXiv revision. The date on the page identifies that revision. The web edition uses [Quarto SEAD 0.1.0](https://github.com/sead-nca/quarto-sead/releases/tag/v0.1.0). The format is included in this repository.
+The English text and figures follow the linked arXiv revision. The date on the page identifies that revision. The web edition uses [Quarto SEAD 0.1.0](https://github.com/sead-nca/quarto-sead/releases/tag/v0.1.0). The bundled format adds a discussion link and loads giscus near the end of the online article. Translations and revisions share the GitHub thread specified by `sead-discussion` in the manuscript. Opening the downloaded HTML locally skips the comment embed.
 
 The opening interactive figure and its controls are additions to the preprint. The HTML embeds the model weights and ONNX Runtime Web. It can run offline and shows a static figure when scripting is disabled. See the [runtime license](article/onnxruntime-LICENSE.txt).
 

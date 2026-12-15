@@ -23,6 +23,12 @@ other-links:
     href: https://arxiv.org/abs/2604.17857v2
   - text: Code
     href: https://github.com/sead-nca/paper-emergence-syntax
+sead-discussion:
+  repo: sead-nca/paper-emergence-syntax
+  repo-id: R_kgDOSIx8Vg
+  category: General
+  category-id: DIC_kwDOSIx8Vs4DNfWK
+  number: 1
 css: edition.css
 include-after-body: panel.html
 ---
