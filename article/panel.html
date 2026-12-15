@@ -1,0 +1,210 @@
+<!--
+MIT License
+
+Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<template id="syntax-controls">
+<style>#panel {
+  --ink:#172b29;--soft:#667674;--rule:#d6dddb;--accent:#206968;
+  color:var(--ink);font:14px/1.5 "Inter",sans-serif;
+  display:grid;min-width:0;
+  grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);
+  grid-template-areas:'viz tools' 'viz metric' 'viz player' 'legend legend';
+  column-gap:6%; padding:28px 0 0;border-top:1px solid var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+#panel *{box-sizing:border-box;min-width:0}
+#panel button,#panel select{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#panel select{font-weight:550;max-width:100%;appearance:none;padding-right:19px;background:no-repeat center right 2px/10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1L6 6L11 1' fill='none' stroke='%237c9691' stroke-width='1.5'/%3E%3C/svg%3E")}
+#panel option{background:white;color:#1c302e;font:15px sans-serif}
+#panel button:hover,#panel select:hover{color:var(--accent)}
+#panel button:disabled{opacity:.35}
+.top{grid-area:tools;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.pickers{display:flex;gap:22px;align-items:center;color:var(--soft);font-size:13px}
+#panel .pickers select{color:var(--ink);margin-left:3px}
+.charts{grid-area:viz;align-self:center;display:flex;gap:3%;align-items:center}
+.matrix{width:100%;display:block;overflow:visible}
+.matrix text{font-family:monospace;fill:var(--soft)}
+.matrix rect:hover{stroke:#f27a41;stroke-width:2}
+.annotation{grid-area:metric;display:flex;flex-direction:column;justify-content:center;border-block:1px solid var(--rule);padding:16px 0}
+.key{color:var(--soft);font-size:13px}
+.metric{display:flex;align-items:baseline;gap:18px}
+#score{font:500 42px/1.15 "Source Serif 4",serif;letter-spacing:-1px}
+#statusline:not(:empty){font-size:12px;color:var(--accent);margin-top:6px}
+.transport{grid-area:player;display:flex;align-items:center;gap:6px;padding:12px 0}
+#panel .transport button{width:34px;height:34px;display:grid;place-items:center}
+#panel .transport #go{background:var(--ink);color:white;border-radius:50%}
+#panel #go:hover{background:var(--accent)}
+.transport svg{width:19px;height:19px}
+#go[aria-label=Play] .pause,#go[aria-label=Pause] .play{display:none}
+#counter{margin-left:6px;font-size:13px}
+.tempo{display:flex;align-items:center;margin-left:auto;gap:9px;font-size:12px;color:var(--soft)}
+.tempo input{appearance:none;cursor:pointer;background:var(--rule);height:3px;width:62px}
+.tempo input::-webkit-slider-thumb{appearance:none;width:11px;height:11px;background:var(--accent);border-radius:100%}
+.legend{grid-area:legend;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;color:var(--soft);margin-top:20px;padding:12px 0 2px;border-top:1px solid var(--rule)}
+.ramp{display:flex;align-items:center;gap:9px}
+.ramp i{width:108px;height:6px;background:linear-gradient(90deg,#0c1820,#14444a,#2a6e6e,#708050,#b89838,#e0c850)}
+.metric{flex-direction:row-reverse;justify-content:flex-end;align-items:center}
+.key{font-style:italic;font:italic 18px "Source Serif 4",serif;color:#68716b}
+.annotation{position:relative}
+
+@media(min-width:768px) and (max-width:1179px){
+  #panel{grid-column:page;column-gap:4%}
+  .tempo input{width:36px}
+  .transport{gap:2px}
+  .pickers{gap:8px}
+}
+@media(max-width:767px){
+  #panel{grid-template-areas:'tools' 'viz' 'metric' 'player' 'legend';grid-template-columns:minmax(0,1fr);padding-top:16px}
+  #panel .top{align-items:flex-start;flex-direction:column;gap:9px;padding-bottom:15px;margin-bottom:0}
+  .pickers{gap:14px;flex-wrap:wrap}
+  .transport{gap:2px}
+  .tempo input{width:40px}
+  .tempo{flex-direction:column;gap:4px;font-size:11px}
+  #panel .annotation{margin-top:12px;padding:12px 0}
+  .annotation:before{display:none}
+  #score{font-size:33px}
+  .legend{margin-top:5px;font-size:11px}
+  .ramp i{width:50px}
+}
+
+#panel .legend {padding-bottom:10px}
+@media (max-width:520px) {
+  #panel .pickers{gap:6px 12px}
+  #panel .pickers label {font-size:12px}
+  .ramp i{width:42px}
+}
+#panel #statusline:not(:empty){position:absolute;bottom:6px;left:0;font:12px "Inter",sans-serif}
+#panel .annotation{position:relative;min-width:0}
+@media(min-width:1180px){
+  #panel{grid-template-rows:117px 214px 102px auto}
+}
+@media(min-width:768px) and (max-width:1179px) {
+  #panel{grid-template-rows:100px 220px 72px auto}
+}
+@media(max-width:767px){
+  #panel .annotation{height:211px}
+}
+@media(max-width:370px){
+  #panel .annotation{height:228px}
+  #panel .legend{flex-wrap:wrap}
+}
+#entry{width:100%}
+.edit-row{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.paper-input{display:flex;flex:1;align-items:center;gap:6px;cursor:text;border-bottom:1px dashed #9aafab;color:var(--soft);padding:3px 1px 5px}
+.paper-input:focus-within{color:var(--accent);border-bottom:1px solid currentColor}
+.paper-input svg{flex-shrink:0}
+#formula{width:100%;padding:0;border:0;outline:0;background:transparent;color:var(--ink);font:500 27px/1.2 'Source Serif 4',serif;letter-spacing:-.3px;caret-color:#216d65}
+#formula::placeholder{font-size:19px;color:var(--soft)}
+#formula::selection{background:#d7eae3}
+.presets{position:relative;font-size:12px;color:var(--soft);cursor:pointer}
+.presets:after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin:0 3px 3px 8px}
+.presets:hover{color:var(--ink)}
+#panel #presets{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.presets:focus-within{outline:2px solid var(--accent);outline-offset:4px}
+#tools{margin-top:17px}
+#keys{display:flex;justify-content:space-between;align-items:center;gap:5px}
+#panel #keys button{background:#f2f5f4;border-radius:3px;min-height:36px;font:500 19px/1 'Source Serif 4',serif;flex:1}
+#panel #keys button:nth-last-child(-n+2){color:var(--soft);font:13px 'Inter',sans-serif}
+#panel #keys button:last-child{flex:1.28}
+#panel #keys button:hover{color:var(--ink);background:#dce9e5}
+#panel .summary{display:flex;align-items:baseline;justify-content:space-between;margin-top:12px;font-size:12px;color:var(--soft)}
+#panel #undo{color:var(--accent)}
+#panel #undo:disabled{visibility:hidden}
+#panel #formula{font-size:42px}
+#panel .paper-input{border-bottom:1px solid var(--rule);padding-bottom:10px}
+#panel .paper-input:focus-within{border-color:var(--accent)}
+#panel #score{font-size:29px;letter-spacing:0}
+#panel .metric{gap:12px}
+#panel .key{font-size:16px}
+#panel[data-invalid] #hint{color:#934724}
+#panel[data-invalid] .paper-input{border-color:#934724}
+#panel[data-invalid] :is(.charts,.metric,#statusline),#panel[data-updating] #statusline{opacity:.22}
+#panel #statusline{bottom:6px}
+#panel #statusline{left:0;right:auto}
+#panel[data-open] #tools{display:block}
+@media(min-width:768px) and (max-width:1179px){
+  .edit-row{gap:12px}
+  #panel #formula{font-size:31px}
+  .presets{font-size:11px}
+}
+@media(max-width:767px){
+  .edit-row{gap:12px}
+  #panel #formula{font-size:34px}
+  #panel .top{align-items:stretch}
+  #panel #keys button{min-height:40px}
+}
+@media(max-width:360px){
+  #panel #keys button:last-child{font-size:11px}
+  #panel #keys{gap:3px}
+  #panel #formula{font-size:28px}
+}
+@media(max-width:767px){
+  #panel .top{height:92px;justify-content:center}
+}
+#panel .matrix circle{pointer-events:none}
+#panel :focus-visible:not(input[type=text]){outline:2px solid var(--accent);outline-offset:3px}
+#panel #statusline{pointer-events:none}
+</style>
+<div id="panel" role="group" aria-label="Interactive syntax model">
+  <div class="top">
+    <div class="metric"><span class="key">Readout</span><strong id="score"></strong></div>
+    <div class="pickers">
+      <label>Model <select aria-label="Model" id="net"><option>Standard</option><option>Deep</option><option>Minimal</option></select></label>
+      <label>Channel <select aria-label="Channel" id="ch"><option>0</option><option>1</option></select></label>
+    </div>
+  </div>
+  <div class="charts"></div>
+  <div class="annotation">
+<div id="entry">
+  <div class="edit-row">
+    <label class="paper-input">
+      <input id="formula" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Edit expression" placeholder="Type an expression" aria-describedby="hint">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m4 16 13-13 4 4L8 20l-5 1zM14 6l4 4"/></svg>
+    </label>
+    <div class="presets"><span>Examples</span><select id="presets" aria-label="Choose an example"></select></div>
+  </div>
+</div>
+<div id="tools">
+  <div id="keys"></div>
+  <div class="summary"><span id="hint" aria-live="polite"></span><button id="undo">Undo</button></div>
+</div>
+    <div id="statusline" aria-live="polite"></div>
+  </div>
+  <div class="transport">
+    <button id="go" title="Play" aria-label="Play">
+      <svg viewBox="0 0 24 24"><path class="play" fill="currentColor" d="M6 3.8 20 12 6 20z"/><path class="pause" fill="currentColor" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
+    </button>
+    <button id="single" title="Next step" aria-label="Next step"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5l11 7-11 7zM16 5h2v14h-2z"/></svg></button>
+    <button id="back" title="Reset" aria-label="Reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v5h5M4.6 9a8 8 0 1 1 0 6"/></svg></button>
+    <span id="counter"></span>
+    <label class="tempo"><input type="range" min="1" max="20" value="5" aria-label="Speed"><span>5 steps/s</span></label>
+  </div>
+  <div class="legend">
+    <span id="inspect">Move over a cell to inspect its value.</span>
+    <span class="ramp">0 <i></i> 1</span>
+  </div>
+</div>
+
+</template>
+<script src="syntax.js"></script>
+<script src="runtime.js"></script>

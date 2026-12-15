@@ -1,8 +1,8 @@
 # On the Emergence of Syntax by Means of Local Interaction
 
-Companion repository for the paper by Zichao Wei (Saarland University).
+Zichao Wei (Saarland University) · [arXiv:2604.17857v2](https://arxiv.org/abs/2604.17857v2)
 
-**[Interactive Paper](https://sead-nca.github.io/paper-emergence-syntax/)** — Distill-style article with a browser-runnable demo (ONNX Runtime, ~78 KB model).
+**[Interactive Paper](https://sead-nca.github.io/paper-emergence-syntax/)** · [Markdown source](article/index.md)
 
 ## Summary
 
@@ -30,15 +30,23 @@ paper-emergence-syntax/
 │       ├── nl_model.pt            NL Agreement
 │       ├── supp1_TF_*.pt          Transformer baselines
 │       └── results.json           All metrics
-└── docs/                       GitHub Pages site
-    ├── index.html              Interactive paper (Distill-style)
-    ├── demo.js                 Browser demo (ONNX + Canvas)
-    ├── demo.css
-    ├── arithmetic.onnx         Standard model (78 KB)
-    ├── arithmetic_deep.onnx    Deep-augmented model
-    ├── arithmetic_d4.onnx      Minimal model (10 KB)
-    ├── figures/                Paper figures
-    └── shared/                 CSS + JS framework
+├── article/                 Quarto source, references, figures and local format
+└── docs/                    GitHub Pages
+    ├── index.html           Standalone HTML edition
+    └── …                    Earlier assets retained for existing links
+```
+
+## Web edition
+
+The English text and figures follow the linked arXiv revision. The date on the page identifies that revision. The web edition uses [Quarto SEAD 0.1.0](https://github.com/sead-nca/quarto-sead/releases/tag/v0.1.0). The format is included in this repository.
+
+The opening interactive figure and its controls are additions to the preprint. The HTML embeds the model weights and ONNX Runtime Web. It can run offline and shows a static figure when scripting is disabled. See the [runtime license](article/onnxruntime-LICENSE.txt).
+
+To rebuild the page with Quarto 1.11.9, run these commands from the repository root.
+
+```sh
+quarto render article/index.md
+cp article/index.html docs/index.html
 ```
 
 ## Interactive demo
