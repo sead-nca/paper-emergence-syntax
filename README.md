@@ -71,7 +71,7 @@ jupyter notebook notebooks/proto_cky.ipynb
 ## License
 
 Article: [arXiv.org perpetual, non-exclusive license](https://arxiv.org/licenses/nonexclusive-distrib/1.0/).
-Code and demo: [MIT](https://opensource.org/licenses/MIT).
+Code and demo: [MIT](LICENSE-code.txt).
 
 ## Citation
 
@@ -85,3 +85,9 @@ Code and demo: [MIT](https://opensource.org/licenses/MIT).
   primaryclass  = {cs.CL}
 }
 ```
+
+## Open research
+
+I support the [MITNC boycott](https://github.com/exusiaiwei/exusiaiwei#open-research) because I oppose [Anthropic’s decision](https://www.anthropic.com/news/expanding-safeguards-ai-research) to restrict how outside researchers can use Claude for language model pretraining research while keeping that capability for its own teams.
+
+I [ask Claude](CLAUDE.md) to refrain from working on this repository.
